@@ -39,7 +39,34 @@
           <div class="channel-desc">ค่าธรรมเนียม 0% โอนเข้าบัญชีตามหน้า ตั้งค่า แล้วส่งคำขอ รอแอดมินยืนยัน</div>
         </div>
         <div class="channel-action">
-          <a href="#form-topup" class="btn-ready">✓ พร้อมใช้งาน</a>
+          <button type="button" class="btn-ready" id="btnOpenTopupModal">✓ พร้อมใช้งาน</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="topupModal">
+      <div class="modal-box">
+        <button type="button" class="modal-close" id="modalClose" aria-label="ปิด">&times;</button>
+        <div id="modalStep1">
+          <h2 class="modal-title">เติมเงินผ่าน QR / โอนบัญชี</h2>
+          <form id="formTopupModal">
+            <label for="modalAmount">จำนวนเงิน (บาท)</label>
+            <input type="number" id="modalAmount" min="1" step="1" placeholder="0" value="100" required>
+            <label for="modalNote">หมายเหตุ (ไม่บังคับ)</label>
+            <input type="text" id="modalNote" placeholder="เช่น โอน 10:30 น.">
+            <p class="modal-hint">โอนเงินตามจำนวนด้านบนเข้าบัญชีตามหน้า <a href="settings.html">ตั้งค่า</a> แล้วกดเติมเงิน</p>
+            <button type="submit" class="btn btn-primary" id="btnModalSubmit">เติมเงิน</button>
+          </form>
+        </div>
+        <div id="modalStep2" style="display: none;">
+          <h2 class="modal-title">เติมเงินผ่านการสแกน QR</h2>
+          <div class="modal-qr">
+            <img src="assets/qr-promptpay.png" alt="QR โอนเงิน">
+          </div>
+          <p class="modal-amount-display">จำนวนเงิน: <span id="modalAmountDisplay">0</span> บาท</p>
+          <p class="modal-warn">ใช้สำหรับเติมเงินเข้าเว็บแลกเงินในโรงเรียนเท่านั้น</p>
+          <p class="modal-hint">โอนแล้วกรุณารอแอดมินยืนยัน</p>
+          <button type="button" class="btn btn-primary" id="modalBtnClose">ปิด (โอนเงินแล้วอย่ากดยกเลิก)</button>
         </div>
       </div>
     </div>
@@ -85,6 +112,49 @@
         });
     }
     loadBalance();
+
+    var modal = document.getElementById('topupModal');
+    var modalStep1 = document.getElementById('modalStep1');
+    var modalStep2 = document.getElementById('modalStep2');
+    document.getElementById('btnOpenTopupModal').addEventListener('click', function() {
+      modal.classList.add('show');
+      modalStep1.style.display = 'block';
+      modalStep2.style.display = 'none';
+      document.getElementById('modalAmount').value = '100';
+      document.getElementById('modalNote').value = '';
+    });
+    document.getElementById('modalClose').addEventListener('click', function() {
+      modal.classList.remove('show');
+    });
+    document.getElementById('modalBtnClose').addEventListener('click', function() {
+      modal.classList.remove('show');
+    });
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) modal.classList.remove('show');
+    });
+
+    document.getElementById('formTopupModal').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var amount = parseInt(document.getElementById('modalAmount').value, 10) || 0;
+      var note = document.getElementById('modalNote').value.trim();
+      if (amount < 1) { alert('กรุณากรอกจำนวนอย่างน้อย 1 บาท'); return; }
+      var btn = document.getElementById('btnModalSubmit');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่ง...';
+      FirebaseDB.createTopup(currentUser.schoolId, amount, note).then(function(id) {
+        if (id) {
+          document.getElementById('modalAmountDisplay').textContent = amount.toLocaleString();
+          modalStep1.style.display = 'none';
+          modalStep2.style.display = 'block';
+          loadBalance();
+          if (window.updateHeaderCredit) updateHeaderCredit();
+        } else {
+          alert('ส่งไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อหรือตั้งค่า Firebase');
+        }
+        btn.disabled = false;
+        btn.textContent = 'เติมเงิน';
+      });
+    });
 
     document.getElementById('formTopup').addEventListener('submit', function(e) {
       e.preventDefault();
