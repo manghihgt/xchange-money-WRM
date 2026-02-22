@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ติดต่อ | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo"><span class="logo-icon">💵</span> แลกเงินสดในโรงเรียน</a>
+      <nav class="nav-tabs">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="exchange.html">แลกเปลี่ยน</a>
+        <a href="topup.html">เติมเงิน</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="settings.html">ตั้งค่า</a>
+        <a href="contact.html" class="active">ติดต่อ</a>
+      </nav>
+      <div class="header-user" id="header-user-spot"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h1 class="page-title">ติดต่อเรา</h1>
+    <p class="page-subtitle">สอบถามหรือแจ้งปัญหาการใช้บริการแลกเงินสด</p>
+
+    <div class="card">
+      <ul class="contact-list">
+        <li>
+          <span>📍 จุดแลกเงิน</span>
+          <span>ตามที่โรงเรียนกำหนด (ตรวจสอบประกาศที่โรงเรียน)</span>
+        </li>
+        <li>
+          <span>📞 ติดต่อผู้ดูแลระบบ</span>
+          <span>กรุณาติดต่อผ่านครูที่รับผิดชอบหรือฝ่ายการเงินของโรงเรียน</span>
+        </li>
+        <li>
+          <span>💬 ปัญหาการล็อกอิน / สร้างรหัส</span>
+          <span>ใช้เลขประจำตัวในโรงเรียนในการสร้างรหัสครั้งแรก รหัสผ่านอย่างน้อย 4 ตัว</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        บริการนี้จัดทำเพื่ออำนวยความสะดวกในการแลกเงินสดในโรงเรียน หากมีข้อสงสัยหรือพบข้อผิดพลาด กรุณาแจ้งผู้ดูแลระบบของโรงเรียนโดยตรง
+      </p>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="nav.js"></script>
+  <script>if (window.renderHeaderUser) window.renderHeaderUser();</script>
+</body>
+</html>

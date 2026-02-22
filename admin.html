@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>หลังบ้าน | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="adminLogin" class="main-content" style="max-width: 360px;">
+    <h1 class="page-title">หลังบ้าน</h1>
+    <p class="page-subtitle">กรอกรหัสแอดมิน</p>
+    <div class="card">
+      <form id="formAdminLogin">
+        <label for="adminCode">รหัสแอดมิน</label>
+        <input type="password" id="adminCode" placeholder="รหัสผ่าน" autocomplete="off">
+        <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+    <p style="text-align: center;"><a href="index.html" style="color: var(--text-muted); font-size: 0.9rem;">กลับหน้าหลัก</a></p>
+  </div>
+
+  <div id="adminPanel" style="display: none;">
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="site-logo"><span>⚙️</span> หลังบ้าน</a>
+        <div class="header-user">
+          <span class="user-text">แอดมิน</span>
+          <button type="button" class="btn-outline" id="btnAdminLogout" style="color:#fff;border-color:rgba(255,255,255,0.7);">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <h1 class="page-title">ระบบหลังบ้าน</h1>
+      <p class="page-subtitle">ยืนยันเติมเงิน / ทำเครื่องหมายจ่ายเงินแลกแล้ว</p>
+
+      <div class="admin-section card">
+        <h2>📥 รายการเติมเงินรอยืนยัน</h2>
+        <div id="pendingTopups">กำลังโหลด...</div>
+      </div>
+
+      <div class="admin-section card">
+        <h2>💵 รายการแลกเงินรอจ่าย</h2>
+        <div id="pendingExchanges">กำลังโหลด...</div>
+      </div>
+
+      <div class="admin-section card">
+        <h2>📋 รายการแลกทั้งหมด (ล่าสุด)</h2>
+        <div id="allExchanges">กำลังโหลด...</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-app-compat.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-database-compat.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-db.js"></script>
+  <script src="config.js"></script>
+  <script>
+    var ADMIN_KEY = 'exchange_admin_session';
+    var expectedCode = (window.EXCHANGE_CONFIG && window.EXCHANGE_CONFIG.adminCode) || 'admin022551';
+
+    if (sessionStorage.getItem(ADMIN_KEY) === expectedCode) {
+      document.getElementById('adminLogin').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+      loadAdminData();
+    }
+
+    document.getElementById('formAdminLogin').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var code = document.getElementById('adminCode').value.trim();
+      if (code === expectedCode) {
+        sessionStorage.setItem(ADMIN_KEY, code);
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminCode').value = '';
+        loadAdminData();
+      } else {
+        alert('รหัสไม่ถูกต้อง');
+      }
+    });
+
+    document.getElementById('btnAdminLogout').addEventListener('click', function() {
+      sessionStorage.removeItem(ADMIN_KEY);
+      location.reload();
+    });
+
+    function fmtDate(ts) {
+      if (!ts) return '-';
+      return new Date(ts).toLocaleString('th-TH');
+    }
+
+    function loadAdminData() {
+      FirebaseDB.listAllTopups().then(function(list) {
+        var pending = list.filter(function(t) { return t.status === 'pending'; });
+        var el = document.getElementById('pendingTopups');
+        if (pending.length === 0) {
+          el.innerHTML = '<p style="color: var(--text-muted);">ไม่มีรายการรอยืนยัน</p>';
+          return;
+        }
+        el.innerHTML = '<table class="admin-table"><thead><tr><th>เลขประจำตัว</th><th>จำนวน</th><th>เมื่อ</th><th></th></tr></thead><tbody>' +
+          pending.map(function(t) {
+            return '<tr><td>' + (t.schoolId || '-') + '</td><td>' + (t.amount || 0).toLocaleString() + ' บาท</td><td>' + fmtDate(t.createdAt) + '</td><td><button type="button" class="btn btn-primary btn-sm" data-topup-id="' + t.id + '">ยืนยัน</button></td></tr>';
+          }).join('') + '</tbody></table>';
+        el.querySelectorAll('[data-topup-id]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var id = btn.getAttribute('data-topup-id');
+            if (!confirm('ยืนยันเติมเงินรายการนี้?')) return;
+            btn.disabled = true;
+            FirebaseDB.confirmTopup(id).then(function(ok) {
+              if (ok) loadAdminData();
+              else alert('ยืนยันไม่สำเร็จ');
+              btn.disabled = false;
+            });
+          });
+        });
+      });
+
+      FirebaseDB.listAllExchanges().then(function(list) {
+        var pending = list.filter(function(e) { return e.status === 'pending'; });
+        var el = document.getElementById('pendingExchanges');
+        if (pending.length === 0) {
+          el.innerHTML = '<p style="color: var(--text-muted);">ไม่มีรายการรอจ่าย</p>';
+        } else {
+          el.innerHTML = '<table class="admin-table"><thead><tr><th>เลข/ชื่อ</th><th>จำนวน</th><th>ห้อง</th><th>เมื่อ</th><th></th></tr></thead><tbody>' +
+            pending.map(function(e) {
+              return '<tr><td>' + (e.schoolId || '') + ' ' + (e.name || '') + '</td><td>' + (e.amount || 0).toLocaleString() + ' บาท</td><td>' + (e.room || '-') + '</td><td>' + fmtDate(e.createdAt) + '</td><td><button type="button" class="btn btn-primary btn-sm" data-exchange-id="' + e.id + '">จ่ายแล้ว</button></td></tr>';
+            }).join('') + '</tbody></table>';
+          el.querySelectorAll('[data-exchange-id]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var id = btn.getAttribute('data-exchange-id');
+              if (!confirm('ทำเครื่องหมายว่าจ่ายเงินแล้ว?')) return;
+              btn.disabled = true;
+              FirebaseDB.completeExchange(id).then(function(ok) {
+                if (ok) loadAdminData();
+                else alert('ไม่สำเร็จ');
+                btn.disabled = false;
+              });
+            });
+          });
+        }
+      });
+
+      FirebaseDB.listAllExchanges().then(function(list) {
+        var el = document.getElementById('allExchanges');
+        var show = list.slice(0, 20);
+        if (show.length === 0) {
+          el.innerHTML = '<p style="color: var(--text-muted);">ยังไม่มีรายการ</p>';
+          return;
+        }
+        el.innerHTML = '<table class="admin-table"><thead><tr><th>เลข/ชื่อ</th><th>จำนวน</th><th>ห้อง</th><th>สถานะ</th><th>เมื่อ</th></tr></thead><tbody>' +
+          show.map(function(e) {
+            var st = e.status === 'completed' ? 'จ่ายแล้ว' : 'รอจ่าย';
+            return '<tr><td>' + (e.schoolId || '') + ' ' + (e.name || '') + '</td><td>' + (e.amount || 0).toLocaleString() + ' บาท</td><td>' + (e.room || '-') + '</td><td>' + st + '</td><td>' + fmtDate(e.createdAt) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+      });
+    }
+  </script>
+</body>
+</html>

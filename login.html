@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เข้าสู่ระบบ | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo"><span class="logo-icon">💵</span> แลกเงินสดในโรงเรียน</a>
+      <nav class="nav-tabs">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="exchange.html">แลกเปลี่ยน</a>
+        <a href="topup.html">เติมเงิน</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="settings.html">ตั้งค่า</a>
+        <a href="contact.html">ติดต่อ</a>
+      </nav>
+      <div class="header-user"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h1 class="page-title">เข้าสู่ระบบ</h1>
+    <p class="page-subtitle">ใช้เลขประจำตัวในโรงเรียนและรหัสผ่าน</p>
+
+    <div class="card">
+      <div id="errorBox" class="error-msg"></div>
+      <form id="formLogin">
+        <label for="schoolId">เลขประจำตัวในโรงเรียน</label>
+        <input type="text" id="schoolId" name="schoolId" placeholder="เช่น 12345" required autocomplete="username">
+
+        <label for="password">รหัสผ่าน</label>
+        <input type="password" id="password" name="password" placeholder="รหัสผ่าน" required autocomplete="current-password">
+
+        <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.95rem;">
+        ยังไม่มีรหัส? <a href="register.html" style="color: var(--primary); font-weight: 600;">สร้างรหัสด้วยเลขประจำตัว</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    if (Auth.isLoggedIn()) {
+      window.location.href = 'exchange.html';
+    }
+    var form = document.getElementById('formLogin');
+    var errorBox = document.getElementById('errorBox');
+    function showError(msg) {
+      errorBox.textContent = msg || '';
+      errorBox.style.display = msg ? 'block' : 'none';
+    }
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      showError('');
+      var schoolId = document.getElementById('schoolId').value.trim();
+      var password = document.getElementById('password').value;
+      var result = Auth.login(schoolId, password);
+      if (result.ok) {
+        window.location.href = 'exchange.html';
+      } else {
+        showError(result.message || 'เข้าสู่ระบบไม่สำเร็จ');
+      }
+    });
+  </script>
+</body>
+</html>

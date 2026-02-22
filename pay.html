@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สแกน QR ชำระเงิน | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo"><span class="logo-icon">💵</span> แลกเงินสดในโรงเรียน</a>
+      <nav class="nav-tabs">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="exchange.html">แลกเปลี่ยน</a>
+        <a href="topup.html">เติมเงิน</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="settings.html">ตั้งค่า</a>
+        <a href="contact.html">ติดต่อ</a>
+      </nav>
+      <div class="header-user">
+        <a href="exchange.html" class="btn-outline">← กลับไปแลกเปลี่ยน</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content pay-page">
+    <div id="content" class="card">
+      <p class="page-subtitle" style="margin-bottom: 0.5rem;">รวมที่ต้องโอน (รวมค่าธรรมเนียมแล้ว)</p>
+      <p class="amount-big" id="totalAmount">0 บาท</p>
+      <p class="page-subtitle" style="margin-bottom: 0.5rem;">สแกน QR ด้านล่างเพื่อโอนเงินเข้าบัญชี แล้วโอนตามจำนวนด้านบน</p>
+      <div class="qr-promptpay" id="qrPromptpayBox">
+        <img src="assets/qr-promptpay.png" alt="สแกน QR เพื่อโอนเงินเข้าบัญชี PromptPay" id="qrPromptpayImg">
+      </div>
+      <div id="qrcode"></div>
+      <div class="promptpay-info" id="promptpayInfo">
+        <strong>ชำระผ่านแอปธนาคาร</strong><br>
+        สแกน QR ด้านบน หรือโอนเข้าบัญชีตามที่โรงเรียนแจ้ง
+      </div>
+      <div class="detail" id="detailBox"></div>
+      <a href="exchange.html" class="btn btn-primary">กรอกคำขอแลกใหม่</a>
+    </div>
+
+    <div id="errorBox" class="error-msg" style="display: none;">
+      ไม่พบข้อมูลการแลก กรุณาไปที่แท็บ <a href="exchange.html" style="color: inherit;">แลกเปลี่ยน</a> กรอกฟอร์มก่อน
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    var dataStr = sessionStorage.getItem('exchangeRequest');
+    var content = document.getElementById('content');
+    var errorBox = document.getElementById('errorBox');
+
+    if (!dataStr) {
+      content.style.display = 'none';
+      errorBox.style.display = 'block';
+    } else {
+      var data = JSON.parse(dataStr);
+      document.getElementById('totalAmount').textContent = data.total.toLocaleString() + ' บาท';
+
+      var cfg = window.EXCHANGE_CONFIG || {};
+      var promptpayId = cfg.promptPayId || '';
+      var infoEl = document.getElementById('promptpayInfo');
+      if (promptpayId) {
+        infoEl.innerHTML = '<strong>ชำระผ่านแอปธนาคาร (PromptPay)</strong><br>โอนเข้าบัญชี/เลข PromptPay: <strong>' + promptpayId + '</strong><br>หรือสแกน QR ด้านบน';
+      }
+
+      var detailBox = document.getElementById('detailBox');
+      var parts = [];
+      if (data.schoolId) parts.push('<p><strong>เลขประจำตัว:</strong> ' + data.schoolId + '</p>');
+      parts.push('<p><strong>ชื่อ:</strong> ' + (data.name || '-') + '</p>');
+      parts.push('<p><strong>ห้อง/ชั้น:</strong> ' + (data.room || '-') + '</p>');
+      parts.push('<p><strong>เงินที่ขอแลก:</strong> ' + data.amount.toLocaleString() + ' บาท</p>');
+      parts.push('<p><strong>ค่าธรรมเนียม:</strong> ' + data.fee + ' บาท</p>');
+      detailBox.innerHTML = parts.join('');
+
+      var qrImg = document.getElementById('qrPromptpayImg');
+      var qrPromptpayBox = document.getElementById('qrPromptpayBox');
+      var qrDiv = document.getElementById('qrcode');
+      qrDiv.style.display = 'none';
+      qrImg.onerror = function() {
+        qrPromptpayBox.style.display = 'none';
+        qrDiv.style.display = 'inline-block';
+        var paymentText = 'โอน ' + data.total + ' บาท | แลกเงินโรงเรียน | ' + (data.name || '');
+        var canvas = document.createElement('canvas');
+        QRCode.toCanvas(canvas, paymentText, { width: 220, margin: 1 }, function(err) {
+          if (!err) { qrDiv.innerHTML = ''; qrDiv.appendChild(canvas); }
+        });
+      };
+    }
+  </script>
+</body>
+</html>

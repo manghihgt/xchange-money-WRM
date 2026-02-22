@@ -1,0 +1,438 @@
+/* ========== ดีไซน์แนวร้านค้า - พื้นหลังขาว สีแดงจุดเน้น ========== */
+:root {
+  --bg: #ffffff;
+  --bg-body: #f8f9fa;
+  --bg-card: #ffffff;
+  --primary: #dc2626;
+  --primary-dark: #b91c1c;
+  --primary-light: #ef4444;
+  --text: #1a1a1a;
+  --text-muted: #6b7280;
+  --border: #e5e7eb;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.06);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-body);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ----- Navbar แถบขาว ----- */
+.site-header {
+  background: var(--bg-card);
+  color: var(--text);
+  padding: 0.6rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.site-logo:hover { color: var(--primary); }
+.site-logo .logo-icon { font-size: 1.5rem; }
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-wrap: wrap;
+}
+.nav-tabs a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-tabs a:hover {
+  background: #fef2f2;
+  color: var(--primary);
+}
+.nav-tabs a.active {
+  background: #fef2f2;
+  color: var(--primary);
+}
+
+/* ----- User area + Dropdown ----- */
+.header-user-wrap { position: relative; }
+.header-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.header-user-btn:hover { border-color: var(--primary); color: var(--primary); }
+.header-user-btn .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+.header-user-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.35rem;
+  min-width: 260px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  padding: 1rem;
+  z-index: 200;
+}
+.header-user-dropdown.show { display: block; }
+.dropdown-credit {
+  background: var(--primary);
+  color: #fff;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+.dropdown-menu { list-style: none; }
+.dropdown-menu li { margin-bottom: 0.25rem; }
+.dropdown-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.dropdown-menu a:hover { background: #fef2f2; color: var(--primary); }
+.dropdown-menu .icon { width: 20px; text-align: center; }
+.dropdown-logout {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.dropdown-logout .btn-logout {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+}
+.dropdown-logout .btn-logout:hover { background: var(--primary-dark); }
+.header-user .btn-login {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  font-family: inherit;
+}
+.header-user .btn-login:hover { background: var(--primary-dark); color: #fff; }
+
+/* ----- เนื้อหาหลัก ----- */
+.main-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.page-title { font-size: 1.4rem; color: var(--text); font-weight: 700; margin-bottom: 0.25rem; }
+.page-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+
+/* ----- การ์ด ----- */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+
+/* ----- ประกาศ (Announcement) ----- */
+.announce-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+}
+.announce-card .icon { font-size: 1.75rem; flex-shrink: 0; }
+.announce-card h3 { font-size: 1rem; color: var(--primary); margin-bottom: 0.25rem; }
+.announce-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+/* ----- KPI Cards (4 การ์ด) ----- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.kpi-card .kpi-icon { font-size: 1.5rem; margin-bottom: 0.35rem; color: var(--primary); }
+.kpi-card .kpi-value { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.kpi-card .kpi-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+/* ----- รายการล่าสุด ----- */
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+.recent-list { list-style: none; }
+.recent-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.recent-list li:last-child { border-bottom: none; }
+.recent-list .recent-icon { width: 36px; height: 36px; border-radius: 8px; background: #fef2f2; color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.recent-list .recent-time { font-size: 0.8rem; color: var(--text-muted); }
+
+/* ----- ปุ่มและฟอร์ม ----- */
+label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; color: var(--text); }
+input, select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  background: #fff;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+.row { display: flex; gap: 0.75rem; }
+.row > * { flex: 1; }
+
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  width: 100%;
+  padding: 0.8rem 1rem;
+}
+.btn-primary:hover { background: var(--primary-dark); color: #fff; }
+.btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+.btn-ready {
+  background: var(--primary);
+  color: #fff;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.btn-ready:hover { background: var(--primary-dark); color: #fff; text-decoration: none; }
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+.btn-outline:hover { background: #fef2f2; }
+
+/* ----- สรุปเงิน / ค่าธรรมเนียม ----- */
+.summary {
+  background: #f9fafb;
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+}
+.summary p { display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.95rem; }
+.summary .total { font-weight: 700; font-size: 1.1rem; color: var(--primary); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.fee-badge {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.85rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #b91c1c;
+}
+
+/* ----- ขั้นตอน (steps) ----- */
+.steps { list-style: none; margin-top: 0.75rem; }
+.steps li { padding: 0.4rem 0; padding-left: 1.4rem; position: relative; font-size: 0.9rem; color: var(--text-muted); }
+.steps li::before { content: ''; position: absolute; left: 0; top: 0.6rem; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+
+/* ----- หน้า Topup ช่องทางการเติมเงิน (การ์ด) ----- */
+.topup-channel-title { text-align: center; margin-bottom: 1.25rem; }
+.topup-channel-title h1 { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.35rem; }
+.topup-channel-title p { color: var(--text-muted); font-size: 0.95rem; }
+.topup-cards { display: flex; flex-direction: column; gap: 1rem; }
+.topup-channel-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.topup-channel-card .channel-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: #fef2f2;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  flex-shrink: 0;
+}
+.topup-channel-card .channel-body { flex: 1; }
+.topup-channel-card .channel-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.25rem; }
+.topup-channel-card .channel-desc { font-size: 0.85rem; color: var(--text-muted); }
+.topup-channel-card .channel-action { flex-shrink: 0; }
+
+/* ----- Balance box ----- */
+.balance-box {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+.balance-box .label { font-size: 0.9rem; opacity: 0.9; }
+.balance-box .amount { font-size: 1.75rem; font-weight: 700; }
+.amount-big { font-size: 1.75rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0 1rem; }
+.qr-promptpay { display: inline-block; max-width: 280px; margin: 0.5rem 0; }
+.qr-promptpay img { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); }
+#qrcode { display: inline-block; padding: 1rem; background: #fff; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+#qrcode img, #qrcode canvas { display: block; border-radius: 4px; }
+.promptpay-info { margin-top: 1rem; padding: 1rem; background: #f9fafb; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text-muted); }
+.promptpay-info strong { color: var(--text); }
+.detail { text-align: left; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
+.detail p { margin-bottom: 0.35rem; }
+.pay-page .card { text-align: center; }
+.pay-page .btn { margin-top: 1rem; }
+
+.history-list { list-style: none; }
+.history-list li { padding: 0.85rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.history-list li:last-child { border-bottom: none; }
+.history-list .status { font-size: 0.85rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
+.history-list .status.pending { background: #fef3c7; color: #92400e; }
+.history-list .status.done { background: #d1fae5; color: #065f46; }
+
+.settings-list, .contact-list { list-style: none; }
+.settings-list li, .contact-list li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.settings-list li:last-child, .contact-list li:last-child { border-bottom: none; }
+.contact-list a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.contact-list a:hover { text-decoration: underline; }
+
+.admin-section { margin-bottom: 1.5rem; }
+.admin-section h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin-table th, .admin-table td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+.admin-table th { font-weight: 600; }
+.admin-table .btn-sm { padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+
+.error-msg {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.feature-cards { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.feature-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.feature-card span:first-child { font-size: 1.75rem; }
+.feature-card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.feature-card p { font-size: 0.9rem; color: var(--text-muted); }

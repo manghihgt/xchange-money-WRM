@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แลกเปลี่ยน | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo"><span class="logo-icon">💵</span> แลกเงินสดในโรงเรียน</a>
+      <nav class="nav-tabs">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="exchange.html" class="active">แลกเปลี่ยน</a>
+        <a href="topup.html">เติมเงิน</a>
+        <a href="history.html">ประวัติ</a>
+        <a href="settings.html">ตั้งค่า</a>
+        <a href="contact.html">ติดต่อ</a>
+      </nav>
+      <div class="header-user" id="header-user-spot"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h1 class="page-title">แลกเงิน (ใช้ยอดในเว็บ)</h1>
+    <p class="page-subtitle">ใช้ยอดที่เติมไว้แลกเป็นเงินสดที่จุดแลกในโรงเรียน</p>
+
+    <div class="balance-box">
+      <div class="label">ยอดในเว็บปัจจุบัน</div>
+      <div class="amount" id="currentBalance">0</div>
+      <div class="label">บาท</div>
+      <a href="topup.html" class="btn btn-outline" style="margin-top: 0.75rem; width: auto; padding: 0.4rem 0.8rem; font-size: 0.9rem; color: #fff; border-color: rgba(255,255,255,0.8);">+ เติมเงิน</a>
+    </div>
+
+    <div class="card">
+      <div class="fee-badge">
+        📌 ค่าธรรมเนียมการแลก <strong id="feeRateText">3</strong> บาท ต่อครั้ง
+      </div>
+      <p id="maxHint" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">ยอดสูงสุดที่แลกได้: <strong id="maxAmount">0</strong> บาท</p>
+
+      <form id="formExchange">
+        <label for="amount">จำนวนเงินที่ต้องการแลก (บาท)</label>
+        <input type="number" id="amount" name="amount" min="20" step="1" placeholder="เช่น 100" required>
+
+        <label for="name">ชื่อ-นามสกุล</label>
+        <input type="text" id="name" name="name" placeholder="ชื่อผู้ขอแลก" required>
+
+        <div class="row">
+          <div>
+            <label for="room">ห้อง / ชั้น</label>
+            <input type="text" id="room" name="room" placeholder="เช่น ม.1/1">
+          </div>
+          <div>
+            <label for="contact">เบอร์โทร (ไม่บังคับ)</label>
+            <input type="tel" id="contact" name="contact" placeholder="08x-xxx-xxxx">
+          </div>
+        </div>
+
+        <div class="summary">
+          <p><span>เงินที่ขอแลก</span> <span id="showAmount">0</span> บาท</p>
+          <p><span>ค่าธรรมเนียม</span> <span id="showFee">0</span> บาท</p>
+          <p class="total"><span>หักจากยอดในเว็บ</span> <span id="showTotal">0</span> บาท</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnGo">ยืนยันแลกเงิน</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <strong>ขั้นตอน</strong>
+      <ol class="steps">
+        <li>เติมเงินเข้าเว็บ (หน้า เติมเงิน) แล้วรอแอดมินยืนยัน</li>
+        <li>กรอกจำนวนที่ต้องการแลกด้านบน (ไม่เกินยอดในเว็บลบค่าธรรมเนียม)</li>
+        <li>ไปรับเงินสดที่จุดแลกในโรงเรียน (แอดมินจะทำเครื่องหมายเมื่อจ่ายแล้ว)</li>
+      </ol>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-app-compat.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-database-compat.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-db.js"></script>
+  <script src="auth.js"></script>
+  <script src="config.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    if (!Auth.requireLogin('login.html')) throw new Error('redirect');
+    if (window.renderHeaderUser) window.renderHeaderUser();
+
+    var currentUser = Auth.getCurrentUser();
+    var FEE_BAHT = (window.EXCHANGE_CONFIG && window.EXCHANGE_CONFIG.feeBaht) || 3;
+    var feeRateText = document.getElementById('feeRateText');
+    var amountEl = document.getElementById('amount');
+    var showAmount = document.getElementById('showAmount');
+    var showFee = document.getElementById('showFee');
+    var showTotal = document.getElementById('showTotal');
+    var form = document.getElementById('formExchange');
+    var maxAmountEl = document.getElementById('maxAmount');
+    var currentBalanceNum = 0;
+
+    feeRateText.textContent = FEE_BAHT;
+
+    function loadBalance() {
+      if (!window.FirebaseDB || !FirebaseDB.getBalance) return;
+      FirebaseDB.getBalance(currentUser.schoolId).then(function(b) {
+        currentBalanceNum = b;
+        document.getElementById('currentBalance').textContent = b.toLocaleString();
+        var max = Math.max(0, b - FEE_BAHT);
+        maxAmountEl.textContent = max.toLocaleString();
+        amountEl.max = max;
+        if (parseInt(amountEl.value, 10) > max) amountEl.value = max <= 0 ? '' : max;
+        updateSummary();
+      });
+    }
+    loadBalance();
+
+    function updateSummary() {
+      var amount = parseInt(amountEl.value, 10) || 0;
+      var fee = amount >= 20 ? FEE_BAHT : 0;
+      var total = amount + fee;
+      showAmount.textContent = amount.toLocaleString();
+      showFee.textContent = fee.toLocaleString();
+      showTotal.textContent = total.toLocaleString();
+    }
+    amountEl.addEventListener('input', updateSummary);
+    amountEl.addEventListener('change', updateSummary);
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var amount = parseInt(amountEl.value, 10) || 0;
+      if (amount < 20) {
+        alert('กรุณากรอกจำนวนอย่างน้อย 20 บาท');
+        return;
+      }
+      var total = amount + FEE_BAHT;
+      if (currentBalanceNum < total) {
+        alert('ยอดในเว็บไม่พอ กรุณาเติมเงินก่อน (ต้องการ ' + total + ' บาท)');
+        return;
+      }
+      var data = {
+        amount: amount,
+        fee: FEE_BAHT,
+        total: total,
+        schoolId: currentUser.schoolId,
+        name: document.getElementById('name').value.trim() || currentUser.name,
+        room: document.getElementById('room').value.trim(),
+        contact: document.getElementById('contact').value.trim()
+      };
+      var btn = document.getElementById('btnGo');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      FirebaseDB.saveExchangeRequest(data).then(function(requestId) {
+        if (requestId) {
+          alert('บันทึกคำขอแลกเงินแล้ว ไปรับเงินสดที่จุดแลกในโรงเรียนได้เลย');
+          loadBalance();
+          form.reset();
+          if (currentUser.name) document.getElementById('name').value = currentUser.name;
+          window.location.href = 'history.html';
+        } else {
+          alert('ยอดไม่พอหรือเกิดข้อผิดพลาด กรุณาลองใหม่');
+        }
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันแลกเงิน';
+      });
+    });
+
+    if (currentUser.name) document.getElementById('name').value = currentUser.name;
+    updateSummary();
+  </script>
+</body>
+</html>

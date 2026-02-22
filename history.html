@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ประวัติการแลกเงิน | แลกเงินสดในโรงเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="site-logo"><span class="logo-icon">💵</span> แลกเงินสดในโรงเรียน</a>
+      <nav class="nav-tabs">
+        <a href="index.html">หน้าหลัก</a>
+        <a href="exchange.html">แลกเปลี่ยน</a>
+        <a href="topup.html">เติมเงิน</a>
+        <a href="history.html" class="active">ประวัติ</a>
+        <a href="settings.html">ตั้งค่า</a>
+        <a href="contact.html">ติดต่อ</a>
+      </nav>
+      <div class="header-user" id="header-user-spot"></div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h1 class="page-title">ประวัติการแลกเงิน</h1>
+    <p class="page-subtitle">รายการเติมเงินและรายการแลกของฉัน</p>
+
+    <div class="balance-box">
+      <div class="label">ยอดในเว็บปัจจุบัน</div>
+      <div class="amount" id="currentBalance">0</div>
+      <div class="label">บาท</div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">รายการเติมเงิน</h2>
+      <ul class="history-list" id="topupList">
+        <li style="color: var(--text-muted);">กำลังโหลด...</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">รายการแลกเงิน</h2>
+      <ul class="history-list" id="exchangeList">
+        <li style="color: var(--text-muted);">กำลังโหลด...</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-app-compat.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.0/firebase-database-compat.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="firebase-db.js"></script>
+  <script src="auth.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    if (!Auth.requireLogin('login.html')) throw new Error('redirect');
+    if (window.renderHeaderUser) window.renderHeaderUser();
+
+    var currentUser = Auth.getCurrentUser();
+
+    function fmtDate(ts) {
+      if (!ts) return '-';
+      var d = new Date(ts);
+      return d.toLocaleDateString('th-TH') + ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    FirebaseDB.getBalance(currentUser.schoolId).then(function(b) {
+      document.getElementById('currentBalance').textContent = b.toLocaleString();
+    });
+
+    FirebaseDB.listTopupsByUser(currentUser.schoolId).then(function(list) {
+      var el = document.getElementById('topupList');
+      if (list.length === 0) {
+        el.innerHTML = '<li style="color: var(--text-muted);">ยังไม่มีรายการเติมเงิน</li>';
+        return;
+      }
+      el.innerHTML = list.map(function(t) {
+        var st = t.status === 'confirmed' ? 'ยืนยันแล้ว' : 'รอยืนยัน';
+        var cls = t.status === 'confirmed' ? 'done' : 'pending';
+        return '<li><span>' + t.amount.toLocaleString() + ' บาท</span> <span class="status ' + cls + '">' + st + '</span> <span style="font-size:0.85rem;color:var(--text-muted)">' + fmtDate(t.createdAt) + '</span></li>';
+      }).join('');
+    });
+
+    FirebaseDB.listExchangesByUser(currentUser.schoolId).then(function(list) {
+      var el = document.getElementById('exchangeList');
+      if (list.length === 0) {
+        el.innerHTML = '<li style="color: var(--text-muted);">ยังไม่มีรายการแลก</li>';
+        return;
+      }
+      el.innerHTML = list.map(function(e) {
+        var st = e.status === 'completed' ? 'รับเงินแล้ว' : 'รอรับเงิน';
+        var cls = e.status === 'completed' ? 'done' : 'pending';
+        return '<li><span>' + e.amount.toLocaleString() + ' บาท</span> <span class="status ' + cls + '">' + st + '</span> <span style="font-size:0.85rem;color:var(--text-muted)">' + fmtDate(e.createdAt) + '</span></li>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
